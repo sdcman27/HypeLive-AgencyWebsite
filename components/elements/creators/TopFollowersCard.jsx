@@ -7,10 +7,10 @@ export function TopFollowersCard({ name, avatar, coins, status }) {
         <div className="rounded-full p-[2px] bg-white ring-2 ring-blue-500">
           <Image
             src={avatar}
-            alt={name}
+            alt={"avatar"}
             width={50}
             height={50}
-            className="rounded-full object-cover w-full h-full"
+            className="rounded-full object-cover w-full h-full aspect-square"
           />
         </div>
         <p className="text-base font-semibold text-[#0A1629]">{name}</p>

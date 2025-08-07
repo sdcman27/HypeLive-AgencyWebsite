@@ -12,7 +12,9 @@ export function InvoiceCard({ invoice }) {
       {/* Billing Date */}
       <div className="min-w-[130px]">
         <p className="text-sm text-gray-400">Billing Date</p>
-        <p className="text-base font-semibold text-[#0A1629]">{invoice.date}</p>
+        <p className="text-base font-semibold text-[#0A1629]">
+          {invoice.billingDate}
+        </p>
       </div>
 
       {/* Creator */}

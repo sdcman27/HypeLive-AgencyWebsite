@@ -1,8 +1,18 @@
-// app/(dashboard)/layout.js
+"use client";
+
+import { useEffect } from "react";
+import { useDispatch } from "react-redux";
 import Sidebar from "@/components/layout/Sidebar";
 import Header from "@/components/layout/Header";
+import { fetchAgency } from "@/components/redux/slices/agencySlice";
 
 export default function DashboardLayout({ children }) {
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    dispatch(fetchAgency());
+  }, [dispatch]);
+
   return (
     <div className="flex h-screen overflow-hidden">
       <Sidebar />

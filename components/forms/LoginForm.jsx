@@ -51,6 +51,7 @@ function LoginForm() {
     if (result.success) {
       toast.success("Login successful!");
       router.push("/dashboard");
+      router.refresh();
     } else {
       toast.error("Login failed: " + result.message);
     }

@@ -1,0 +1,73 @@
+"use client";
+
+import { RevenueTrendsChart } from "@/components/elements/creators/RevenueTrendsChart";
+import { CreatorSidebarCard } from "@/components/elements/creators/CreatorSidebar";
+import TopFollowersCarousel from "@/components/elements/creators/TopFollowersCarousel";
+import { DatePickerWithRange } from "@/components/shared/DatePickerWithRange";
+import StreamControls from "@/components/elements/creators/StreamControls";
+import { useDispatch, useSelector } from "react-redux";
+import { useEffect } from "react";
+import {
+  fetchAgencyUserDetail,
+  fetchMemberRevenue,
+} from "@/components/redux/slices/agencyUsersSlice";
+
+export default function CreatorProfilePage({ targetUserId }) {
+  const dispatch = useDispatch();
+  const agencyId = useSelector((state) => state.agency.data.agencyId);
+  const selectedUser = useSelector(
+    (state) => state.agencyUsers?.userDetail || {}
+  );
+
+  const memberRevenue = useSelector(
+    (state) => state.agencyUsers?.memberRevenue?.data
+  );
+
+  const loading = useSelector((state) => state.agencyUsers.loading);
+
+  useEffect(() => {
+    if (agencyId && targetUserId) {
+      dispatch(fetchAgencyUserDetail({ agencyId, targetUserId }));
+
+      // ✅ Fetch revenue with days=365 & groupBy=month
+      dispatch(
+        fetchMemberRevenue({
+          memberId: targetUserId,
+          days: 365,
+          groupBy: "month",
+        })
+      );
+    }
+  }, [agencyId, targetUserId, dispatch]);
+
+  return (
+    <div className="bg-[#F6FAFD] min-h-screen">
+      <h1 className="text-3xl font-semibold text-[#0A1629] mb-6">
+        Creator Profile
+      </h1>
+
+      {loading ? (
+        <div className="text-center py-10">Loading...</div>
+      ) : (
+        <div className="grid grid-cols-12 gap-y-10">
+          <div className="col-span-4">
+            <CreatorSidebarCard selectedUser={selectedUser} />
+          </div>
+          <div className="col-span-8">
+            <TopFollowersCarousel selectedUser={selectedUser} />
+            <div className="flex justify-end items-end mt-6">
+              <DatePickerWithRange />
+            </div>
+            <div className="my-6 pl-4">
+              <RevenueTrendsChart revenueData={memberRevenue} />
+            </div>
+
+            {/* Toggles & Actions */}
+
+            <StreamControls selectedUser={selectedUser} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

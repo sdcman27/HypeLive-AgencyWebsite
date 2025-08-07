@@ -9,7 +9,8 @@ export default function Pagination({
   onPageChange,
 }) {
   const totalPages = Math.ceil(totalItems / itemsPerPage);
-  const from = (page - 1) * itemsPerPage + 1;
+  // Fix: Handle zero items case properly
+  const from = totalItems === 0 ? 0 : (page - 1) * itemsPerPage + 1;
   const to = Math.min(page * itemsPerPage, totalItems);
 
   return (
