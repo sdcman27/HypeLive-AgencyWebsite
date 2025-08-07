@@ -13,21 +13,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { BirthdayDateInput } from "@/components/ui/BirthdayDateInput";
+import { formatDate } from "@/lib/helpers/dateUtils";
 
-export const CreatorSidebarCard = () => {
-  const [formData, setFormData] = useState({
-    username: "@bigAllenP",
-    followers: "5.9M",
-    location: "NYC, New York, USA",
-    birthday: "1996-05-19",
-    hoursStreamed: "125",
-    email: "evanyates@gmail.com",
-    mobile: "+1 675 346 23-10",
-    status: "active",
-  });
+export const CreatorSidebarCard = ({ selectedUser }) => {
+  const user = selectedUser?.userDetails || {};
 
-  const handleChange = (key, value) => {
-    setFormData((prev) => ({ ...prev, [key]: value }));
+  const formData = {
+    firstName: user.firstName,
+    lastName: user.lastName,
+    coins: user.totalCoins ?? "N/A",
+    username: user.username || "N/A",
+    followers: user?.followers || "N/A",
+    location: user?.location || "N/A",
+    birthday: user?.dob?.split(" ")[0] || "",
+    hoursStreamed: selectedUser?.totalHoursStreamed ?? "N/A",
+    email: user.email || "N/A",
+    mobile: user.mobile || "N/A",
+    status: selectedUser?.isSuspended ? "inactive" : "active",
   };
 
   const fields = [
@@ -44,8 +46,6 @@ export const CreatorSidebarCard = () => {
       type: "date",
     },
     { label: "Total Hours Streamed", key: "hoursStreamed" },
-    { label: "Email", key: "email" },
-    { label: "Mobile Number", key: "mobile" },
   ];
 
   return (
@@ -61,13 +61,20 @@ export const CreatorSidebarCard = () => {
       <div className="flex items-center gap-4 mt-4 border-b border-gray-200 pb-3">
         <div className="flex flex-col gap-1">
           <p className="font-bold text-[22px] text-[#0A1629] leading-none">
-            Allen Perkins
+            {/* Allen Perkins */}
+            {formData.firstName || formData.lastName
+              ? `${formData.firstName || ""} ${formData.lastName || ""}`
+              : "N/A"}
           </p>
           <div className="flex items-center gap-1 text-sm text-[#0A1629]">
             <Image src="/png/Hype-Live.png" alt="coin" width={14} height={14} />
-            3000
+            {/* 3000 */}
+            {formData.coins}
           </div>
-          <p className="text-sm text-[#7D8592]">Start Date: 7/15/2020</p>
+          <p className="text-sm text-[#7D8592]">
+            {" "}
+            Start Date: {formatDate(user.joinedAt)}
+          </p>
         </div>
       </div>
 
@@ -81,24 +88,15 @@ export const CreatorSidebarCard = () => {
               {key === "birthday" ? (
                 <BirthdayDateInput
                   value={formData[key]}
-                  onChange={(e) => handleChange(key, e.target.value)}
+                  readOnly
+                  onChange={() => {}}
                 />
               ) : (
-                // <>
-                //   {icon}
-                //   <Input
-                //     type={type || "text"}
-                //     value={formData[key]}
-                //     onChange={(e) => handleChange(key, e.target.value)}
-                //     className={`${
-                //       icon ? "pl-10" : ""
-                //     } focus:outline-none focus:ring-0 border-gray-200`}
-                //   />
-                // </>
                 <div className="relative w-full">
                   <Input
                     type={type || "text"}
                     value={formData[key]}
+                    readOnly
                     onChange={(e) => handleChange(key, e.target.value)}
                     className="pr-10 focus:outline-none focus:ring-0 border-gray-200"
                   />
@@ -123,7 +121,7 @@ export const CreatorSidebarCard = () => {
             <SelectTrigger className="w-full focus:ring-0 focus:outline-none border-gray-200">
               <SelectValue placeholder="Select status" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="z-50 bg-[#F6FAFD] rounded-xl shadow-md">
               <SelectItem value="active">Active</SelectItem>
               <SelectItem value="inactive">Inactive</SelectItem>
             </SelectContent>

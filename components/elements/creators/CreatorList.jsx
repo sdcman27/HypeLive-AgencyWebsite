@@ -1,30 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Button } from "@/components/ui/button";
-import { CreatorCard } from "./CreatorCard";
+import { CreatorCard } from "../../shared/CreatorCard";
 import { Funnel } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UserGrid } from "../../shared/UserGrid";
-import { creators, users } from "@/components/ui_data/dashboardData";
 import Pagination from "@/components/shared/Pagination";
 import { useRouter } from "next/navigation";
+import { fetchAgencyUsers } from "@/components/redux/slices/agencyUsersSlice";
 
 export function CreatorList() {
+  const router = useRouter();
+  const dispatch = useDispatch();
+
   const [view, setView] = useState("list");
   const [page, setPage] = useState(1);
-
-  const router = useRouter();
-
   const itemsPerPage = 10;
 
-  const listData = creators.slice(
-    (page - 1) * itemsPerPage,
-    page * itemsPerPage
+  const agencyId = useSelector((state) => state.agency?.data?.agencyId);
+  const userList = useSelector(
+    (state) => state.agencyUsers?.users?.users || []
   );
-  const gridData = users.slice((page - 1) * itemsPerPage, page * itemsPerPage);
+  const totalItems = useSelector(
+    (state) => state.agencyUsers?.users?.total || 0
+  );
 
-  const totalItems = view === "list" ? creators.length : users.length;
+  const loading = useSelector((state) => state.agencyUsers.loading);
+
+  console.log("userList", userList);
+
+  useEffect(() => {
+    if (agencyId) {
+      dispatch(fetchAgencyUsers({ agencyId, page, limit: itemsPerPage }));
+    }
+  }, [agencyId, page, dispatch]);
 
   return (
     <div className="w-full">
@@ -77,31 +88,35 @@ export function CreatorList() {
           <Button
             size="icon"
             className="bg-white rounded-xl px-3 py-5 hover:bg-gray-100"
-            style={{
-              boxShadow: "0 6px 58px 0 rgba(196, 203, 214, 0.10)",
-            }}
+            style={{ boxShadow: "0 6px 58px 0 rgba(196, 203, 214, 0.10)" }}
           >
             <Funnel />
           </Button>
 
-          <Button
-            className="rounded-xl bg-[#247EFF] hover:bg-[#1f6fe0] text-white font-medium p-5 shadow"
-            onClick={() => router.push("/creators/creator-profile")}
-          >
+          <Button className="rounded-xl bg-[#247EFF] hover:bg-[#1f6fe0] text-white font-medium p-5 shadow">
             <span className="text-base">+</span> Add Creator
           </Button>
         </div>
       </div>
 
       {/* Content */}
-      {view === "list" ? (
+      {loading ? (
+        <div className="text-center py-10">Loading...</div>
+      ) : view === "list" ? (
         <div className="space-y-4">
-          {listData.map((creator, idx) => (
-            <CreatorCard key={idx} creator={creator} />
+          {userList.map((creator) => (
+            <CreatorCard
+              key={creator.userId}
+              creator={creator}
+              onViewClick={() => router.push(`/creators/${creator.userId}`)}
+            />
           ))}
         </div>
       ) : (
-        <UserGrid users={gridData} />
+        <UserGrid
+          users={userList}
+          onViewClick={(userId) => router.push(`/creators/${userId}`)}
+        />
       )}
 
       {/* Pagination */}

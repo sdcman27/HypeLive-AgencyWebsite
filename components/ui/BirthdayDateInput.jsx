@@ -1,63 +1,58 @@
-// import { useRef } from "react";
-// import { CalendarIcon } from "lucide-react";
-// import { Input } from "@/components/ui/input"; // Your Input component
-
-// export const BirthdayDateInput = ({ formData, handleChange, keyName }) => {
-//   const inputRef = useRef(null);
-
-//   const openCalendar = () => {
-//     if (inputRef.current?.showPicker) {
-//       inputRef.current.showPicker(); // Chrome, Edge support
-//     } else {
-//       inputRef.current?.focus(); // Fallback for Safari/Firefox
-//     }
-//   };
-
-//   return (
-//     <div className="relative w-full">
-//       <Input
-//         type="date"
-//         ref={inputRef}
-//         value={formData[keyName]}
-//         onChange={(e) => handleChange(keyName, e.target.value)}
-//         className="pr-10 focus:outline-none focus:ring-0 border-gray-200"
-//       />
-//       <CalendarIcon
-//         className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 cursor-pointer"
-//         onClick={openCalendar}
-//       />
-//     </div>
-//   );
-// };
-
 "use client";
 
 import { useRef } from "react";
 import { CalendarIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { format } from "date-fns";
 
-export const BirthdayDateInput = ({ value, onChange }) => {
+export const BirthdayDateInput = ({
+  value,
+  onChange,
+  readOnly = false,
+  placeholder = "dd/mm/yyyy",
+}) => {
   const inputRef = useRef(null);
 
   const openCalendar = () => {
-    if (inputRef.current?.showPicker) {
-      inputRef.current.showPicker();
+    const el = inputRef.current;
+    if (!el || readOnly || el.readOnly) return;
+    if (el.showPicker) {
+      el.showPicker();
     } else {
-      inputRef.current?.focus();
+      el.focus();
     }
   };
+
+  const formattedDate =
+    value && !isNaN(new Date(value))
+      ? format(new Date(value), "dd/MM/yyyy")
+      : "";
 
   return (
     <div className="relative w-full">
       <Input
-        type="date"
+        type="text"
         ref={inputRef}
-        value={value}
+        readOnly={readOnly}
+        value={formattedDate}
         onChange={onChange}
-        className="pr-10 focus:outline-none focus:ring-0 border-gray-200"
+        tabIndex={readOnly ? -1 : 0}
+        placeholder={placeholder}
+        className={`
+          pr-10 border-gray-200 bg-white
+          ${readOnly ? "cursor-default caret-transparent text-black" : ""}
+          focus:outline-none focus:ring-0
+        `}
       />
       <CalendarIcon
-        className="absolute right-3 top-3 h-4 w-4 text-gray-400 cursor-pointer"
+        className={`
+          absolute right-3 top-3 h-4 w-4
+          ${
+            readOnly
+              ? "cursor-not-allowed text-gray-400"
+              : "cursor-pointer text-gray-400"
+          }
+        `}
         onClick={openCalendar}
       />
     </div>
