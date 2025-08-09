@@ -51,13 +51,15 @@ export const CreatorSidebarCard = ({ selectedUser }) => {
   return (
     <div className="bg-white rounded-2xl p-6 w-full shadow">
       {/* Profile Header */}
-      <Image
-        src="/png/avatar-1.png"
-        width={50}
-        height={50}
-        alt="Avatar"
-        className="rounded-full"
-      />
+      <div className="w-[50px] h-[50px] rounded-full overflow-hidden">
+        <Image
+          src={user?.avatar || "/png/avatar-1.png"}
+          width={50}
+          height={50}
+          alt="Avatar"
+          className="w-full h-full object-cover"
+        />
+      </div>
       <div className="flex items-center gap-4 mt-4 border-b border-gray-200 pb-3">
         <div className="flex flex-col gap-1">
           <p className="font-bold text-[22px] text-[#0A1629] leading-none">

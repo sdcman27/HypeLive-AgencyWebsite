@@ -23,7 +23,7 @@ export const users = [
     name: "Shawn Stone",
     avatar: "/avatars/01.png",
     status: 3000,
-    badge: "Commit",
+    badge: "Comms",
     badgeVariant: "black",
   },
   {
@@ -37,7 +37,7 @@ export const users = [
     name: "Emily Tyler",
     avatar: "/avatars/03.png",
     status: 3000,
-    badge: "Commit",
+    badge: "Comms",
     badgeVariant: "black",
   },
   {
@@ -58,7 +58,7 @@ export const users = [
     name: "Joel Phillips",
     avatar: "/avatars/06.png",
     status: 3000,
-    badge: "Commit",
+    badge: "Comms",
     badgeVariant: "black",
   },
   {
@@ -72,7 +72,7 @@ export const users = [
     name: "Oscar Holloway",
     avatar: "/avatars/08.png",
     status: 3000,
-    badge: "Commit",
+    badge: "Comms",
     badgeVariant: "black",
   },
 ];

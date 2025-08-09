@@ -17,7 +17,7 @@ export function CreatorList() {
 
   const [view, setView] = useState("list");
   const [page, setPage] = useState(1);
-  const itemsPerPage = 10;
+  const itemsPerPage = 20;
 
   const agencyId = useSelector((state) => state.agency?.data?.agencyId);
   const userList = useSelector(
