@@ -4,7 +4,7 @@ import { getData, postData } from "@/api/apiConfig";
 // ✅ Fetch agency users
 export const fetchAgencyUsers = createAsyncThunk(
   "agencyUsers/fetch",
-  async ({ agencyId, page = 1, limit = 10 }, { rejectWithValue }) => {
+  async ({ agencyId, page = 1, limit = 20 }, { rejectWithValue }) => {
     try {
       const response = await getData(
         `/agency/${agencyId}/users?page=${page}&limit=${limit}`
