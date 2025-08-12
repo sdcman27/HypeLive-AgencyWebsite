@@ -14,7 +14,7 @@ export const OnlineNowList = () => {
         <div className="space-y-6 overflow-y-auto pr-2 flex-1">
           {allUsers.map((user, index) => (
             <div className="flex items-center gap-3" key={index}>
-              <Avatar className="h-12 w-12">
+              <Avatar className="h-12 w-12 bg-gray-300">
                 <AvatarImage src={user.avatar} />
                 <AvatarFallback>
                   {user.name

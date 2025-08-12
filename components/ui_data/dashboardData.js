@@ -14,7 +14,7 @@ export const menu = [
   { label: "Invoices", icon: FileText, href: "/invoices" },
   { label: "Pending Requests", icon: Clock, href: "/pending-requests" },
   { label: "Eligible", icon: ShieldCheck, href: "/eligible" },
-  { label: "Announcements", icon: Megaphone, href: "/as" },
+  { label: "Announcements", icon: Megaphone, href: "/announcements" },
   { label: "Messages", icon: MessageSquare, href: "/messages" },
 ];
 
@@ -86,7 +86,6 @@ export const announcements = [
   { title: "Anna's Birthday", time: "Today | 6:00 PM", duration: "4h" },
   { title: "Ray's Birthday", time: "Tomorrow | 2:00 PM", duration: "4h" },
   { title: "Ray's Birthday", time: "Tomorrow | 2:00 PM", duration: "4h" },
-
   { title: "Ray's Birthday", time: "Tomorrow | 2:00 PM", duration: "4h" },
 ];
 
@@ -364,4 +363,204 @@ export const pendingRequests = [
     coins: 3000,
   },
   // Add more if needed to test pagination
+];
+
+export const eligibleData = [
+  {
+    name: "Evan Yates",
+    email: "evanyates@gmail.com",
+    avatar: "/png/avatar-1.png",
+    gender: "Male",
+    birthday: "Apr 12, 1995",
+    age: 25,
+    coins: 3000,
+  },
+  {
+    name: "Emily Tyler",
+    email: "tyleremily24@gmail.com",
+    avatar: "/png/avatar-2.png",
+    gender: "Female",
+    birthday: "May 16, 1996",
+    age: 24,
+    coins: 3000,
+  },
+  {
+    name: "Thomas Schneider",
+    email: "tyleremily24@gmail.com",
+    avatar: "/png/avatar-3.png",
+    gender: "Male",
+    birthday: "Apr 28, 1998",
+    age: 23,
+    coins: 3000,
+  },
+  {
+    name: "Sallie Long",
+    email: "sallielong@gmail.com",
+    avatar: "/png/avatar-1.png",
+    gender: "Female",
+    birthday: "Apr 12, 1995",
+    age: 25,
+    coins: 3000,
+  },
+  {
+    name: "Kathryn Guerrero",
+    email: "kathryn1992@gmail.com",
+    avatar: "/png/avatar-2.png",
+    gender: "Female",
+    birthday: "Sep 23, 1992",
+    age: 28,
+    coins: 3000,
+  },
+  {
+    name: "Kathryn Guerrero",
+    email: "kathryn1992@gmail.com",
+    avatar: "/png/avatar-3.png",
+    gender: "Female",
+    birthday: "Sep 23, 1992",
+    age: 28,
+    coins: 3000,
+  },
+  {
+    name: "Kathryn Guerrero",
+    email: "kathryn1992@gmail.com",
+    avatar: "/png/avatar-1.png",
+    gender: "Female",
+    birthday: "Sep 23, 1992",
+    age: 28,
+    coins: 3000,
+  },
+  {
+    name: "Kathryn Guerrero",
+    email: "kathryn1992@gmail.com",
+    avatar: "/png/avatar-2.png",
+    gender: "Female",
+    birthday: "Sep 23, 1992",
+    age: 28,
+    coins: 3000,
+  },
+  {
+    name: "Kathryn Guerrero",
+    email: "kathryn1992@gmail.com",
+    avatar: "/png/avatar-3.png",
+    gender: "Female",
+    birthday: "Sep 23, 1992",
+    age: 28,
+    coins: 3000,
+  },
+  {
+    name: "Kathryn Guerrero",
+    email: "kathryn1992@gmail.com",
+    avatar: "/png/avatar-1.png",
+    gender: "Female",
+    birthday: "Sep 23, 1992",
+    age: 28,
+    coins: 3000,
+  },
+  {
+    name: "Kathryn Guerrero",
+    email: "kathryn1992@gmail.com",
+    avatar: "/png/avatar-2.png",
+    gender: "Female",
+    birthday: "Sep 23, 1992",
+    age: 28,
+    coins: 3000,
+  },
+  {
+    name: "Kathryn Guerrero",
+    email: "kathryn1992@gmail.com",
+    avatar: "/png/avatar-3.png",
+    gender: "Female",
+    birthday: "Sep 23, 1992",
+    age: 28,
+    coins: 3000,
+  },
+  {
+    name: "Kathryn Guerrero",
+    email: "kathryn1992@gmail.com",
+    avatar: "/png/avatar-1.png",
+    gender: "Female",
+    birthday: "Sep 23, 1992",
+    age: 28,
+    coins: 3000,
+  },
+  {
+    name: "Kathryn Guerrero",
+    email: "kathryn1992@gmail.com",
+    avatar: "/png/avatar-2.png",
+    gender: "Female",
+    birthday: "Sep 23, 1992",
+    age: 28,
+    coins: 3000,
+  },
+  // Add more if needed to test pagination
+];
+
+//Annoucement Page
+
+export const groups = [
+  {
+    id: "medical-team",
+    name: "Medical App Team",
+    lastMessage: "Caroline: Hi guys! I've shared yo...",
+    time: "12:04",
+    unread: 12,
+    avatar: "/placeholder.svg?height=40&width=40&text=MT",
+  },
+  {
+    id: "food-delivery",
+    name: "Food Delivery Service",
+    lastMessage: "Olive: Hi guys! I've shared yo...",
+    time: "12:04",
+    unread: 1,
+    avatar: "/placeholder.svg?height=40&width=40&text=FD",
+  },
+];
+
+export const directMessages = [
+  {
+    id: "garrett-watson",
+    name: "Garrett Watson",
+    lastMessage: "Hi! Please, change the statu...",
+    time: "12:04",
+    avatar: "/placeholder.svg?height=40&width=40&text=GW",
+  },
+  {
+    id: "caroline-santos",
+    name: "Caroline Santos",
+    lastMessage: "Hi! Please, change the statu...",
+    time: "12:04",
+    avatar: "/placeholder.svg?height=40&width=40&text=CS",
+  },
+  {
+    id: "leon-nunez",
+    name: "Leon Nunez",
+    lastMessage: "Hi! Please, change the statu...",
+    time: "12:04",
+    avatar: "/placeholder.svg?height=40&width=40&text=LN",
+  },
+  {
+    id: "oscar-holloway",
+    name: "Oscar Holloway",
+    lastMessage: "Hi! Please, change the status in...",
+    time: "12:04",
+    avatar: "/placeholder.svg?height=40&width=40&text=OH",
+  },
+  {
+    id: "ralph-harris",
+    name: "Ralph Harris",
+    lastMessage: "Hi! Please, change the statu...",
+    time: "12:04",
+    avatar: "/placeholder.svg?height=40&width=40&text=RH",
+  },
+];
+
+export const messages = [
+  {
+    id: 1,
+    sender: "Olive Dixon",
+    time: "12:04 AM",
+    content:
+      "Hi team! We have a new contest for content creators. If you follow each other you will get a trip to Hawaiii",
+    avatar: "/placeholder.svg?height=32&width=32&text=OD",
+  },
 ];

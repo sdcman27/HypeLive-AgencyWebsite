@@ -1,4 +1,4 @@
-"use client"; // 🟢 Add this to make it a Client Component
+"use client";
 
 import CreatorProfilePage from "@/components/elements/creators/CreatorProfilePage";
 import { useParams } from "next/navigation";

@@ -4,6 +4,7 @@ import { persistReducer, persistStore } from "redux-persist";
 
 import agencyReducer from "./slices/agencySlice";
 import agencyUsersReducer from "./slices/agencyUsersSlice";
+import agencyRequestsReducer from "./slices/agencyRequestsSlice"; // ✅ new
 
 // Persist config for just agency
 const persistConfig = {
@@ -16,6 +17,7 @@ const persistConfig = {
 const rootReducer = combineReducers({
   agency: agencyReducer,
   agencyUsers: agencyUsersReducer,
+  agencyRequests: agencyRequestsReducer,
 });
 
 // Wrap reducer with persistence

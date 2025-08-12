@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
-import { CalendarIcon, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -16,19 +15,17 @@ import { BirthdayDateInput } from "@/components/ui/BirthdayDateInput";
 import { formatDate } from "@/lib/helpers/dateUtils";
 
 export const CreatorSidebarCard = ({ selectedUser }) => {
-  const user = selectedUser?.userDetails || {};
-
   const formData = {
-    firstName: user.firstName,
-    lastName: user.lastName,
-    coins: user.totalCoins ?? "N/A",
-    username: user.username || "N/A",
-    followers: user?.followers || "N/A",
-    location: user?.location || "N/A",
-    birthday: user?.dob?.split(" ")[0] || "",
+    firstName: selectedUser?.firstName,
+    lastName: selectedUser?.lastName,
+    coins: selectedUser?.totalCoins ?? "N/A",
+    username: selectedUser?.username || "N/A",
+    followers: selectedUser?.followers || "N/A",
+    location: selectedUser?.location || "N/A",
+    birthday: selectedUser?.dob?.split(" ")[0] || "",
     hoursStreamed: selectedUser?.totalHoursStreamed ?? "N/A",
-    email: user.email || "N/A",
-    mobile: user.mobile || "N/A",
+    email: selectedUser?.email || "N/A",
+    mobile: selectedUser?.mobile || "N/A",
     status: selectedUser?.isSuspended ? "inactive" : "active",
   };
 
@@ -53,7 +50,7 @@ export const CreatorSidebarCard = ({ selectedUser }) => {
       {/* Profile Header */}
       <div className="w-[50px] h-[50px] rounded-full overflow-hidden">
         <Image
-          src={user?.avatar || "/png/avatar-1.png"}
+          src={selectedUser?.avatar || "/png/avatar-1.png"}
           width={50}
           height={50}
           alt="Avatar"
@@ -75,7 +72,7 @@ export const CreatorSidebarCard = ({ selectedUser }) => {
           </div>
           <p className="text-sm text-[#7D8592]">
             {" "}
-            Start Date: {formatDate(user.joinedAt)}
+            Start Date: {formatDate(selectedUser?.joinedAt)}
           </p>
         </div>
       </div>

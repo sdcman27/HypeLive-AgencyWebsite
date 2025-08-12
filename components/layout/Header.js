@@ -30,7 +30,7 @@ export default function Header() {
 
         {/* Profile dropdown */}
         <div className="h-12 flex items-center bg-white rounded-xl px-4 shadow-sm cursor-pointer">
-          <Avatar className="h-7 w-7">
+          <Avatar className="h-8 w-8 bg-gray-300">
             <AvatarImage src="/user-avatar.png" alt="Evan Yates" />
             <AvatarFallback>EY</AvatarFallback>
           </Avatar>

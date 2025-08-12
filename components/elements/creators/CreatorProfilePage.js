@@ -11,14 +11,19 @@ import {
   fetchAgencyUserDetail,
   fetchMemberRevenue,
 } from "@/components/redux/slices/agencyUsersSlice";
+import Loader from "@/components/ui/loader";
 
 export default function CreatorProfilePage({ targetUserId }) {
   const dispatch = useDispatch();
   const agencyId = useSelector((state) => state.agency.data.agencyId);
-  const selectedUser = useSelector(
+  const userDetail = useSelector(
     (state) => state.agencyUsers?.userDetail || {}
   );
 
+  const selectedUser = userDetail?.userDetails || {};
+  const selectedUserTopFollowers = userDetail?.topFollowers;
+
+  console.log("selectedUser", selectedUserTopFollowers);
   const memberRevenue = useSelector(
     (state) => state.agencyUsers?.memberRevenue?.data
   );
@@ -47,14 +52,16 @@ export default function CreatorProfilePage({ targetUserId }) {
       </h1>
 
       {loading ? (
-        <div className="text-center py-10">Loading...</div>
+        <Loader size={50} />
       ) : (
         <div className="grid grid-cols-12 gap-y-10">
           <div className="col-span-4">
             <CreatorSidebarCard selectedUser={selectedUser} />
           </div>
           <div className="col-span-8">
-            <TopFollowersCarousel selectedUser={selectedUser} />
+            <TopFollowersCarousel
+              selectedUserTopFollowers={selectedUserTopFollowers}
+            />
             <div className="flex justify-end items-end mt-6">
               <DatePickerWithRange />
             </div>

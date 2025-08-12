@@ -6,19 +6,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 
 export function UserGrid({ users, onViewClick }) {
+  console.log("users", users);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       {users?.map((user, index) => (
         <Card
           key={index}
           className="p-4 bg-[#F4F9FD] rounded-2xl shadow-sm border border-none hover:shadow-md transition-shadow"
-          onClick={() => onViewClick(user.userId)}
+          onClick={() => onViewClick(user.requestId || user.id)} // <-- use requestId
         >
           <CardContent className="p-0">
             <div className="flex flex-col items-center text-center space-y-3">
               <div className="relative h-14 w-14">
                 <div className="absolute inset-0 rounded-full border-2 border-blue-500 z-0" />
-                <Avatar className="h-14 w-14 relative z-10">
+                <Avatar className="h-14 w-14 relative z-10 bg-gray-300">
                   <AvatarImage src={user.avatar} alt={"avatar"} />
                   <AvatarFallback>
                     {user.name
