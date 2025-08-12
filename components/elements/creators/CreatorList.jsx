@@ -10,6 +10,7 @@ import { UserGrid } from "../../shared/UserGrid";
 import Pagination from "@/components/shared/Pagination";
 import { useRouter } from "next/navigation";
 import { fetchAgencyUsers } from "@/components/redux/slices/agencyUsersSlice";
+import CreatorListSkeleton from "@/components/shared/CreatorCardSkeleton";
 
 export function CreatorList() {
   const router = useRouter();
@@ -101,7 +102,8 @@ export function CreatorList() {
 
       {/* Content */}
       {loading ? (
-        <div className="text-center py-10">Loading...</div>
+        // <div className="text-center py-10">Loading...</div>
+        <CreatorListSkeleton view={view} />
       ) : view === "list" ? (
         <div className="space-y-4">
           {userList.map((creator) => (

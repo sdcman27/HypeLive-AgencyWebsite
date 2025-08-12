@@ -1,30 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Button } from "@/components/ui/button";
 import { CreatorCard } from "../../shared/CreatorCard";
 import { Funnel } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { UserGrid } from "../../shared/UserGrid";
-import { pendingRequests, users } from "@/components/ui_data/dashboardData";
 import Pagination from "@/components/shared/Pagination";
 import { useRouter } from "next/navigation";
+import { fetchAgencyRequests } from "@/components/redux/slices/agencyRequestsSlice";
+import CreatorListSkeleton from "@/components/shared/CreatorCardSkeleton";
 
 export function PendingRequestList() {
   const router = useRouter();
+  const dispatch = useDispatch();
 
   const [view, setView] = useState("list");
   const [page, setPage] = useState(1);
+  const itemsPerPage = 20;
 
-  const itemsPerPage = 10;
-
-  const listData = pendingRequests.slice(
-    (page - 1) * itemsPerPage,
-    page * itemsPerPage
+  const { loading, requests } = useSelector((store) => ({
+    loading: store.agencyRequests.loading,
+    requests: store.agencyRequests?.requests?.pendingRequests || [],
+  }));
+  const totalItems = useSelector(
+    (store) => store.agencyRequests?.requests?.total || 0
   );
-  const gridData = users.slice((page - 1) * itemsPerPage, page * itemsPerPage);
 
-  const totalItems = view === "list" ? pendingRequests.length : users.length;
+  useEffect(() => {
+    dispatch(fetchAgencyRequests({ page, limit: itemsPerPage }));
+  }, [page, dispatch]);
+
+  const users = useMemo(
+    () =>
+      requests.map(({ user, request }) => ({
+        ...user,
+        requestId: request?.id,
+      })),
+    [requests]
+  );
 
   return (
     <div className="w-full">
@@ -72,18 +87,15 @@ export function PendingRequestList() {
           </div>
         </div>
 
-        {/* Right: Filter + Add */}
+        {/* Actions */}
         <div className="flex items-center gap-3">
           <Button
             size="icon"
             className="bg-white rounded-xl px-3 py-5 hover:bg-gray-100"
-            style={{
-              boxShadow: "0 6px 58px 0 rgba(196, 203, 214, 0.10)",
-            }}
+            style={{ boxShadow: "0 6px 58px 0 rgba(196,203,214,0.10)" }}
           >
             <Funnel />
           </Button>
-
           <Button className="rounded-xl bg-[#247EFF] hover:bg-[#1f6fe0] text-white font-medium p-5 shadow">
             <span className="text-base">+</span> Add Creator
           </Button>
@@ -91,18 +103,28 @@ export function PendingRequestList() {
       </div>
 
       {/* Content */}
-      {view === "list" ? (
+      {loading ? (
+        <CreatorListSkeleton view={view} />
+      ) : view === "list" ? (
         <div className="space-y-4">
-          {listData.map((creator, idx) => (
+          {users.map((data, key) => (
             <CreatorCard
-              key={idx}
-              creator={creator}
-              onViewClick={() => router.push(`/pending-requests/${creator.id}`)} // ✅ pass function
+              key={key}
+              creator={data}
+              onViewClick={() =>
+                router.push(`/pending-requests/${data.requestId}`)
+              }
             />
           ))}
+          {users.length === 0 && (
+            <div className="text-center py-10 text-gray-500">No requests.</div>
+          )}
         </div>
       ) : (
-        <UserGrid users={gridData} />
+        <UserGrid
+          users={users}
+          onViewClick={(id) => router.push(`/pending-requests/${id}`)}
+        />
       )}
 
       {/* Pagination */}

@@ -15,7 +15,7 @@ export function CreatorCard({ creator, onViewClick }) {
       {/* Left: Avatar + Name + Email */}
       <div className="flex items-center gap-4 min-w-[200px]">
         <Image
-          src={creator.avatar || "/png/avatar-1.png"}
+          src={creator?.avatar || "/png/avatar-1.png"}
           alt="avatar"
           width={48}
           height={48}
@@ -24,11 +24,11 @@ export function CreatorCard({ creator, onViewClick }) {
         <div>
           <p className="text-sm font-semibold text-[#0A1629]">
             {/* {creator.username} */}
-            {creator.firstName || creator.lastName
+            {creator?.firstName || creator?.lastName
               ? `${creator.firstName || ""} ${creator.lastName || ""}`.trim()
               : "N/A"}
           </p>
-          <p className="text-sm text-[#91929E]">{creator.email}</p>
+          <p className="text-sm text-[#91929E]">{creator?.email}</p>
         </div>
       </div>
 
@@ -36,15 +36,15 @@ export function CreatorCard({ creator, onViewClick }) {
       <div className="flex-1 flex justify-evenly text-sm text-[#0A1629]">
         <div className="text-center">
           <p className="text-sm text-[#91929E] mb-1">Gender</p>
-          <p className="font-medium">{creator.gender}</p>
+          <p className="font-medium">{creator?.gender}</p>
         </div>
         <div className="text-center">
           <p className="text-sm text-[#91929E] mb-1">Birthday</p>
-          <p className="font-medium">{formatDate(creator.dob)}</p>
+          <p className="font-medium">{formatDate(creator?.dob)}</p>
         </div>
         <div className="text-center">
           <p className="text-sm text-[#91929E] mb-1">Full age</p>
-          <p className="font-medium">{creator.age}</p>
+          <p className="font-medium">{creator?.age}</p>
         </div>
         <div className="text-center flex items-center gap-1">
           <div>
@@ -57,7 +57,7 @@ export function CreatorCard({ creator, onViewClick }) {
                 height={14}
                 className="object-contain"
               />
-              <p className="font-medium">{creator.coins}</p>
+              <p className="font-medium">{creator?.coins}</p>
             </div>
           </div>
         </div>

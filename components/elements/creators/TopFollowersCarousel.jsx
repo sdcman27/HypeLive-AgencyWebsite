@@ -10,10 +10,8 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 
-export default function TopFollowersCarousel({ selectedUser }) {
-  console.log("selectedUser", selectedUser);
-
-  const topFollowers = selectedUser?.topFollowers || [];
+export default function TopFollowersCarousel({ selectedUserTopFollowers }) {
+  const topFollowers = selectedUserTopFollowers || [];
 
   // ❌ No data, return nothing at all
   if (!topFollowers.length) return null;

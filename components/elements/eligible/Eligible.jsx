@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CreatorCard } from "../../shared/CreatorCard";
 import { Funnel } from "lucide-react";
-import { pendingRequests } from "@/components/ui_data/dashboardData";
+import { eligibleData } from "@/components/ui_data/dashboardData";
 import Pagination from "@/components/shared/Pagination";
 import { useRouter } from "next/navigation";
 
@@ -14,12 +14,12 @@ export function EligibleList() {
   const [page, setPage] = useState(1);
   const itemsPerPage = 10;
 
-  const listData = pendingRequests.slice(
+  const listData = eligibleData.slice(
     (page - 1) * itemsPerPage,
     page * itemsPerPage
   );
 
-  const totalItems = pendingRequests.length;
+  const totalItems = eligibleData.length;
 
   return (
     <div className="w-full">
