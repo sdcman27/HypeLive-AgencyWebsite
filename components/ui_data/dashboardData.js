@@ -14,8 +14,8 @@ export const menu = [
   { label: "Invoices", icon: FileText, href: "/invoices" },
   { label: "Pending Requests", icon: Clock, href: "/pending-requests" },
   { label: "Eligible", icon: ShieldCheck, href: "/eligible" },
-  { label: "Announcements", icon: Megaphone, href: "/announcements" },
-  { label: "Messages", icon: MessageSquare, href: "/messages" },
+  { label: "Announcements", icon: Megaphone, href: "/an" },
+  { label: "Messages", icon: MessageSquare, href: "/mesa" },
 ];
 
 export const users = [
