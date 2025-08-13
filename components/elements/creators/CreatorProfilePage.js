@@ -23,7 +23,6 @@ export default function CreatorProfilePage({ targetUserId }) {
   const selectedUser = userDetail?.userDetails || {};
   const selectedUserTopFollowers = userDetail?.topFollowers;
 
-  console.log("selectedUser", selectedUserTopFollowers);
   const memberRevenue = useSelector(
     (state) => state.agencyUsers?.memberRevenue?.data
   );
@@ -71,7 +70,7 @@ export default function CreatorProfilePage({ targetUserId }) {
 
             {/* Toggles & Actions */}
 
-            <StreamControls selectedUser={selectedUser} />
+            <StreamControls selectedUser={userDetail} />
           </div>
         </div>
       )}
