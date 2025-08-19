@@ -1,123 +1,173 @@
 "use client";
 
-import { useDispatch, useSelector } from "react-redux";
 import { Button } from "@/components/ui/button";
 import SwitchToggle from "@/components/ui/SwitchToggle";
-import { useParams } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  addSponsorship,
+  removeSponsorship,
+  setPayoutMethod,
+} from "@/components/redux/slices/userTogglesSlice";
 import {
   endUserLiveStream,
-  fetchAgencyUserDetail,
-  fetchAgencyUsers,
   removeUserFromAgency,
-  updateUserPayoutMethod,
 } from "@/components/redux/slices/agencyUsersSlice";
+import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import Loader from "@/components/ui/loader";
+import { useMemo, useState } from "react";
 
-export default function StreamControls({ selectedUser }) {
+export default function StreamControls({ toggles, selectedUser }) {
   const dispatch = useDispatch();
-  const { id: userId } = useParams();
+  const { id: userId } = useParams(); // target user id
   const agencyId = useSelector((state) => state.agency?.data?.agencyId);
 
-  const withdrawalMethod = selectedUser?.payoutStatus?.withdrawalMethod;
+  const sponsorMutating = useSelector((s) => s.userToggles?.mutating);
+  const payoutMutating = useSelector((s) => s.userToggles?.payoutMutating);
+
+  const [ending, setEnding] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  const isSponsored = !!toggles?.state?.isSponsored;
+  const withdrawalMethod = toggles?.state?.withdrawalMethod; // "fixed" | "commission"
+
+  // livePresence must be a non-null UUID string to enable "End The Stream"
   const livePresence = selectedUser?.livePresence;
+  const livePresenceValid = useMemo(() => {
+    if (typeof livePresence !== "string") return false;
+    return /^[0-9a-fA-F-]{36}$/.test(livePresence);
+  }, [livePresence]);
 
-  const isFixed = withdrawalMethod === "Fixed";
-  const isCommission = withdrawalMethod === "Commission";
+  // === Sponsorship toggle ===
+  const handleSponsorshipToggle = (nextChecked) => {
+    if (!agencyId || !userId) return;
 
-  const handleToggle = (method) => {
-    if (!userId || withdrawalMethod === method) return;
-    dispatch(updateUserPayoutMethod({ userId, method }))
-      .unwrap()
-      .then(() => {
-        toast.success(`Payout method updated to ${method}`);
-        dispatch(fetchAgencyUserDetail({ agencyId, targetUserId: userId }));
-      })
-      .catch((err) => {
-        console.log("err", err?.data?.message);
-        toast.error(err?.data?.message || "Failed to update payout method");
-      });
+    if (nextChecked) {
+      dispatch(addSponsorship({ agencyId, userId }))
+        .unwrap()
+        .then((res) =>
+          toast.success(res?.message || "Sponsorship enabled successfully.")
+        )
+        .catch((err) =>
+          toast.error(err?.message || err || "Failed to enable sponsorship.")
+        );
+    } else {
+      dispatch(removeSponsorship({ agencyId, userId }))
+        .unwrap()
+        .then((res) =>
+          toast.success(
+            res?.message ||
+              "User removed from sponsored streamers successfully."
+          )
+        )
+        .catch((err) =>
+          toast.error(err?.message || err || "Failed to disable sponsorship.")
+        );
+    }
   };
 
+  // === Payout method toggle ===
+  // checked=true => fixed (GREEN), checked=false => commission (GRAY)
+  const fixedChecked = withdrawalMethod === "fixed";
+  const handlePayoutToggle = (nextChecked) => {
+    if (!userId) return;
+    const method = nextChecked ? "fixed" : "commission";
+    dispatch(setPayoutMethod({ userId, method }))
+      .unwrap()
+      .then((res) => toast.success(res?.message || "Payout method updated."))
+      .catch((err) =>
+        toast.error(err?.message || err || "Failed to update payout method.")
+      );
+  };
+
+  // === End stream button ===
   const handleEndStream = () => {
-    if (!userId || !livePresence) return;
+    if (!userId || !livePresenceValid) return;
+    setEnding(true);
     dispatch(endUserLiveStream({ userId }))
       .unwrap()
-      .then(() => {
-        toast.success("Live stream ended");
-        dispatch(fetchAgencyUserDetail({ agencyId, targetUserId: userId }));
-      })
-      .catch((err) => {
-        console.log("err", err);
-        toast.error(err?.data?.message || "Failed to end live stream");
-      });
+      .then((res) =>
+        toast.success(res?.message || "Stream ended successfully.")
+      )
+      .catch((err) =>
+        toast.error(err?.message || err || "Failed to end the stream.")
+      )
+      .finally(() => setEnding(false));
   };
 
+  // === Remove from agency button ===
   const handleRemoveFromAgency = () => {
-    if (!userId || !agencyId) return;
+    if (!agencyId || !userId) return;
+    setRemoving(true);
     dispatch(removeUserFromAgency({ agencyId, userId }))
       .unwrap()
-      .then(() => {
-        toast.success("User removed from agency");
-        dispatch(fetchAgencyUsers({ agencyId }));
-      })
-      .catch(() => {
-        toast.error("Failed to remove user");
-      });
+      .then((res) => toast.success(res?.message || "User removed from agency."))
+      .catch((err) =>
+        toast.error(err?.message || err || "Failed to remove user.")
+      )
+      .finally(() => setRemoving(false));
   };
 
   return (
     <div className="flex flex-col justify-between gap-8 mt-8">
       {/* Toggles */}
       <div className="flex flex-1 justify-evenly gap-8">
-        {/* Fixed Payout */}
+        {/* Payout method */}
         <div className="flex flex-col items-center gap-2">
-          <span className="text-[#0A1629] font-semibold text-sm">
+          <span className="text-[#0A1629] font-semibold text-sm flex items-center gap-2">
             Fixed Payout
+            {payoutMutating && <Loader size={16} />}
           </span>
-          <SwitchToggle
-            checked={isFixed}
-            onCheckedChange={(val) => {
-              if (val) handleToggle("Fixed");
-            }}
-          />
+
+          {/* GREEN when fixed; GRAY when commission */}
+          <div className={fixedChecked ? "text-green-600" : "text-gray-500"}>
+            <SwitchToggle
+              checked={fixedChecked}
+              onCheckedChange={handlePayoutToggle}
+              disabled={payoutMutating}
+              aria-busy={payoutMutating ? "true" : "false"}
+            />
+          </div>
         </div>
 
-        {/* Sponsored Live Stream */}
+        {/* Sponsorship */}
         <div className="flex flex-col items-center gap-2">
           <span className="text-[#0A1629] font-semibold text-sm">
-            Sponsored Live Stream
+            Sponsored Live Stream {sponsorMutating && <Loader size={16} />}
           </span>
           <SwitchToggle
-            checked={isCommission}
-            onCheckedChange={(val) => {
-              if (val) handleToggle("Commission");
-            }}
+            checked={isSponsored}
+            onCheckedChange={handleSponsorshipToggle}
+            disabled={sponsorMutating}
+            aria-busy={sponsorMutating ? "true" : "false"}
           />
         </div>
       </div>
 
-      {/* Action Buttons */}
+      {/* Buttons */}
       <div className="flex flex-1 justify-evenly gap-4">
         <Button
-          className="rounded-[10px] px-8 py-3 text-black text-base font-semibold"
-          disabled={!livePresence}
+          onClick={handleEndStream}
+          disabled={!livePresenceValid || ending}
+          className="rounded-[10px] px-8 py-3 text-black text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
             background:
               "linear-gradient(270deg, #70602C 0%, #D2BF91 48.33%, #70602C 100%)",
           }}
-          onClick={handleEndStream}
         >
-          End The Stream
+          {ending ? <Loader size={18} /> : "End The Stream"}
         </Button>
+
         <Button
-          className="rounded-[10px] px-8 py-3 text-white text-base font-semibold"
+          onClick={handleRemoveFromAgency}
+          disabled={removing}
+          className="rounded-[10px] px-8 py-3 text-white text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
           style={{
             background:
               "linear-gradient(270deg, #702C2C 0%, #E93838 48.33%, #702C2C 100%)",
           }}
-          onClick={handleRemoveFromAgency}
         >
-          Remove From Agency
+          {removing ? <Loader size={18} /> : "Remove From Agency"}
         </Button>
       </div>
     </div>

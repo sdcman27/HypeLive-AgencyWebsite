@@ -12,6 +12,7 @@ import {
   fetchMemberRevenue,
 } from "@/components/redux/slices/agencyUsersSlice";
 import Loader from "@/components/ui/loader";
+import { fetchUserToggles } from "@/components/redux/slices/userTogglesSlice";
 
 export default function CreatorProfilePage({ targetUserId }) {
   const dispatch = useDispatch();
@@ -27,6 +28,9 @@ export default function CreatorProfilePage({ targetUserId }) {
     (state) => state.agencyUsers?.memberRevenue?.data
   );
 
+  const toggles = useSelector((state) => state.userToggles.data);
+  const togglesLoading = useSelector((state) => state.userToggles.loading);
+
   const loading = useSelector((state) => state.agencyUsers.loading);
 
   useEffect(() => {
@@ -41,6 +45,7 @@ export default function CreatorProfilePage({ targetUserId }) {
           groupBy: "month",
         })
       );
+      dispatch(fetchUserToggles({ agencyId, userId: targetUserId }));
     }
   }, [agencyId, targetUserId, dispatch]);
 
@@ -70,7 +75,7 @@ export default function CreatorProfilePage({ targetUserId }) {
 
             {/* Toggles & Actions */}
 
-            <StreamControls selectedUser={userDetail} />
+            <StreamControls toggles={toggles} selectedUser={selectedUser} />
           </div>
         </div>
       )}
