@@ -1,65 +1,135 @@
-// components/elements/IncomeChartComponent.jsx
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect, useMemo, useState, useCallback } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Card, CardContent } from "@/components/ui/card";
+import { DatePickerWithRange } from "@/components/shared/DatePickerWithRange";
+import {
+  fetchCoinsAnalytics,
+  clearCoinsAnalytics,
+} from "@/components/redux/slices/dashboardSlice";
+import Loader from "@/components/ui/loader";
+import { mapAnalyticsToSeries, toISODate } from "@/utils/analytics";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
 export const IncomeChartComponent = () => {
+  const dispatch = useDispatch();
+  const agencyId = useSelector((s) => s.agency?.data?.agencyId);
+  const {
+    data: analytics,
+    loading,
+    error,
+  } = useSelector((s) => s.dashboard?.coinsAnalytics) || {};
+
+  const [range, setRange] = useState({ from: null, to: null });
+
+  // Initial: current calendar year (only when no custom range)
+  useEffect(() => {
+    if (!agencyId || (range.from && range.to)) return;
+    dispatch(clearCoinsAnalytics());
+    dispatch(
+      fetchCoinsAnalytics({
+        agencyId,
+        granularity: "month",
+        year: new Date().getFullYear(),
+      })
+    );
+  }, [agencyId, range.from, range.to, dispatch]);
+
+  // Date range change -> refetch with from/to
+  const handleRangeChange = useCallback(
+    (val) => {
+      const from = toISODate(val?.from);
+      const to = toISODate(val?.to);
+      setRange({ from, to });
+      if (!agencyId || !from || !to) return;
+      dispatch(clearCoinsAnalytics());
+      dispatch(
+        fetchCoinsAnalytics({
+          agencyId,
+          granularity: "month",
+          from,
+          to,
+        })
+      );
+    },
+    [agencyId, dispatch]
+  );
+
+  // Build categories + series
+  const { categories, series } = useMemo(
+    () => mapAnalyticsToSeries(analytics, range),
+    [analytics, range]
+  );
+
+  // Horizontal scroll width (based on data points)
+  const minInnerWidth = useMemo(() => {
+    const perBar = 70;
+    return Math.max((categories?.length || 0) * perBar, 900);
+  }, [categories]);
+
   const chartOptions = {
     chart: { type: "bar", stacked: true, toolbar: { show: false } },
     plotOptions: {
-      bar: { horizontal: false, borderRadius: 6, columnWidth: "50%" },
+      bar: { horizontal: false, borderRadius: 6, columnWidth: "52%" },
     },
     dataLabels: { enabled: false },
     xaxis: {
-      categories: [
-        "4/23",
-        "5/23",
-        "6/23",
-        "7/23",
-        "8/23",
-        "9/23",
-        "10/23",
-        "11/23",
-        "12/23",
-        "1/24",
-        "2/24",
-        "3/24",
-      ],
-      labels: { style: { colors: "#9CA3AF" } },
+      categories,
+      labels: { style: { colors: "#9CA3AF" }, rotate: -35 },
+      axisBorder: { show: true, color: "#E5E7EB", height: 1 },
+      axisTicks: { show: false },
     },
-    legend: {
-      position: "top",
-      horizontalAlign: "left",
-      markers: { radius: 4 },
+    yaxis: {
+      min: 0,
+      labels: {
+        style: { colors: "#9CA3AF" },
+        formatter: (v) =>
+          v >= 1e6
+            ? `${(v / 1e6).toFixed(1)}M`
+            : v >= 1e3
+            ? `${(v / 1e3).toFixed(1)}k`
+            : `${v}`,
+      },
+      axisBorder: { show: true, color: "#E5E7EB" },
     },
-    colors: ["#6EE7B7", "#34D399"],
+    legend: { show: false },
+    colors: ["#34D399"],
     grid: { show: false },
+    tooltip: { y: { formatter: (val) => Number(val).toLocaleString() } },
   };
-
-  const chartSeries = [
-    {
-      name: "Livestreams",
-      data: [500, 600, 550, 600, 580, 570, 590, 560, 600, 580, 600, 620],
-    },
-    {
-      name: "Other",
-      data: [300, 280, 310, 330, 340, 350, 320, 310, 330, 340, 300, 270],
-    },
-  ];
 
   return (
     <Card className="col-span-2 border-none shadow-[1px_2px_16px_rgba(0,0,0,0.10)] bg-white rounded-[10px] max-h-[27rem] flex flex-col py-0">
       <CardContent className="p-6 flex-1 flex flex-col justify-between">
-        <h2 className="text-base font-bold text-[#2D2D2D] mb-2">By Type</h2>
-        <Chart
-          options={chartOptions}
-          series={chartSeries}
-          type="bar"
-          height={300}
-        />
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold text-[#2D2D2D] mb-2">By Type</h2>
+          <DatePickerWithRange onChange={handleRangeChange} />
+        </div>
+
+        {loading ? (
+          <div className="flex items-center justify-center h-[300px]">
+            <Loader size={28} />
+          </div>
+        ) : error ? (
+          <div className="h-[300px] flex items-center justify-center text-sm text-red-600">
+            {typeof error === "string" ? error : "Failed to load analytics."}
+          </div>
+        ) : (
+          <div className="w-full overflow-x-auto">
+            <div style={{ minWidth: `${minInnerWidth}px` }}>
+              <Chart
+                options={chartOptions}
+                series={series}
+                type="bar"
+                height={300}
+                width="100%"
+              />
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

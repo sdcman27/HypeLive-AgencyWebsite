@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   format,
@@ -19,13 +19,18 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-export function DatePickerWithRange({ className }) {
-  const [date, setDate] = useState({
-    from: new Date(2020, 10, 16), // Nov 16, 2020
-    to: addDays(new Date(2020, 10, 16), 30), // Dec 16, 2020
+export function DatePickerWithRange({ className, onChange }) {
+  // ✅ default to *current* date range (today → +30 days)
+  const [date, setDate] = useState(() => {
+    const today = new Date();
+    return { from: today, to: addDays(today, 30) };
   });
 
-  const [currentMonth, setCurrentMonth] = useState(new Date(2020, 10, 1));
+  // ✅ show *current* month in the calendar
+  const [currentMonth, setCurrentMonth] = useState(() =>
+    startOfMonth(new Date())
+  );
+
   const [selectingFrom, setSelectingFrom] = useState(true);
 
   const days = eachDayOfInterval({
@@ -33,13 +38,22 @@ export function DatePickerWithRange({ className }) {
     end: endOfMonth(currentMonth),
   });
 
+  // Notify parent whenever selection changes
+  useEffect(() => {
+    if (typeof onChange === "function") onChange(date);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date.from, date.to]);
+
   const handleDateClick = (clickedDate) => {
     if (selectingFrom) {
       setDate({ from: clickedDate, to: null });
       setSelectingFrom(false);
+      // optional: jump calendar to the picked "from" month
+      setCurrentMonth(startOfMonth(clickedDate));
     } else {
       if (clickedDate < date.from) {
         setDate({ from: clickedDate, to: date.from });
+        setCurrentMonth(startOfMonth(clickedDate));
       } else {
         setDate({ ...date, to: clickedDate });
       }
@@ -77,13 +91,14 @@ export function DatePickerWithRange({ className }) {
             </span>
           </button>
         </PopoverTrigger>
+
         <PopoverContent
           className="w-auto p-0 z-50 border-2 border-white rounded-lg shadow-lg"
           align="end"
           side="bottom"
           sideOffset={8}
         >
-          <div className="p-4 bg-white  rounded-lg max-w-sm">
+          <div className="p-4 bg-white rounded-lg max-w-sm">
             {/* Month Navigation */}
             <div className="flex items-center justify-between mb-4">
               <button
@@ -91,7 +106,8 @@ export function DatePickerWithRange({ className }) {
                   setCurrentMonth(
                     new Date(
                       currentMonth.getFullYear(),
-                      currentMonth.getMonth() - 1
+                      currentMonth.getMonth() - 1,
+                      1
                     )
                   )
                 }
@@ -107,7 +123,8 @@ export function DatePickerWithRange({ className }) {
                   setCurrentMonth(
                     new Date(
                       currentMonth.getFullYear(),
-                      currentMonth.getMonth() + 1
+                      currentMonth.getMonth() + 1,
+                      1
                     )
                   )
                 }
@@ -119,36 +136,36 @@ export function DatePickerWithRange({ className }) {
 
             {/* Days of Week */}
             <div className="grid grid-cols-7 gap-1 mb-2">
-              {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
+              {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
                 <div
-                  key={day}
+                  key={d}
                   className="p-2 text-center text-xs font-medium text-gray-500"
                 >
-                  {day}
+                  {d}
                 </div>
               ))}
             </div>
 
             {/* Calendar Days */}
             <div className="grid grid-cols-7 gap-1 min-h-[240px]">
-              {days.map((day, index) => {
-                const isCurrentMonth = isSameMonth(day, currentMonth);
+              {days.map((day, idx) => {
+                const inThisMonth = isSameMonth(day, currentMonth);
                 const inRange = isInRange(day);
                 const rangeStart = isRangeStart(day);
                 const rangeEnd = isRangeEnd(day);
 
                 return (
                   <button
-                    key={index}
+                    key={idx}
                     onClick={() => handleDateClick(day)}
-                    disabled={!isCurrentMonth}
+                    disabled={!inThisMonth}
                     className={cn(
-                      "p-2 text-sm rounded hover:bg-blue-100 transition-colors",
-                      !isCurrentMonth && "text-gray-300 cursor-not-allowed",
+                      "p-2 text-sm rounded transition-colors",
+                      !inThisMonth && "text-gray-300 cursor-not-allowed",
                       inRange && "bg-blue-100",
                       (rangeStart || rangeEnd) &&
                         "bg-blue-500 text-white hover:bg-blue-600",
-                      isCurrentMonth && !inRange && "hover:bg-gray-100"
+                      inThisMonth && !inRange && "hover:bg-gray-100"
                     )}
                   >
                     {format(day, "d")}
