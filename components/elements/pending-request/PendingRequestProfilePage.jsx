@@ -31,8 +31,6 @@ export default function PendingRequestProfilePage({ targetUserId }) {
 
   const selected = data?.request;
 
-  console.log("selected", selected);
-
   useEffect(() => {
     if (targetUserId) dispatch(fetchAgencyRequestById(targetUserId));
     return () => dispatch(clearUserDetail());
@@ -51,7 +49,6 @@ export default function PendingRequestProfilePage({ targetUserId }) {
         dispatch(fetchAgencyRequestById(requestId));
       })
       .catch((err) => {
-        console.log("accept error", err?.data?.message || err?.message || err);
         toast.error(
           err?.data?.message || err?.message || "Failed to accept request"
         );

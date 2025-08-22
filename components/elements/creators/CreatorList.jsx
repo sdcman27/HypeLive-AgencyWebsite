@@ -30,8 +30,6 @@ export function CreatorList() {
 
   const loading = useSelector((state) => state.agencyUsers.loading);
 
-  console.log("userList", userList);
-
   useEffect(() => {
     if (agencyId) {
       dispatch(fetchAgencyUsers({ agencyId, page, limit: itemsPerPage }));

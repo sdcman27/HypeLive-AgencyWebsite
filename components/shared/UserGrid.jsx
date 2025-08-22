@@ -6,14 +6,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import Image from "next/image";
 
 export function UserGrid({ users, onViewClick }) {
-  console.log("users", users);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       {users?.map((user, index) => (
         <Card
           key={index}
           className="p-4 bg-[#F4F9FD] rounded-2xl shadow-sm border border-none hover:shadow-md transition-shadow"
-          onClick={() => onViewClick(user.requestId || user.id)} // <-- use requestId
+          onClick={() => onViewClick(user.requestId || user.id || user?.userId)} // <-- use requestId
         >
           <CardContent className="p-0">
             <div className="flex flex-col items-center text-center space-y-3">
@@ -46,8 +45,11 @@ export function UserGrid({ users, onViewClick }) {
                 </div>
               </div>
 
-              <Badge variant={user.badgeVariant} className="text-xs">
-                {user.badge}
+              <Badge
+                variant="outline"
+                className="border border-black text-black  rounded-md px-3 py-0.5 text-xs font-medium"
+              >
+                {user.payoutMethod || "N/A"}
               </Badge>
             </div>
           </CardContent>

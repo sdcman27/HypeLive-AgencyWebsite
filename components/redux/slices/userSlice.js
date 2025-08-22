@@ -7,7 +7,6 @@ export const fetchCurrentUser = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await getData("/users/me");
-      console.log("reasas", res);
       return res;
     } catch (error) {
       return rejectWithValue(
