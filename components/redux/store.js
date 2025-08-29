@@ -8,6 +8,8 @@ import agencyRequestsReducer from "./slices/agencyRequestsSlice";
 import userTogglesReducer from "./slices/userTogglesSlice";
 import dashboardReducer from "./slices/dashboardSlice";
 import userReducer from "./slices/userSlice"; // example other slice
+import announcementsReducer from "./slices/announcementsSlice";
+import chatsReducer from "./slices/chatsSlice";
 
 // Persist config for just agency
 const persistConfig = {
@@ -24,6 +26,8 @@ const rootReducer = combineReducers({
   userToggles: userTogglesReducer,
   dashboard: dashboardReducer,
   user: userReducer,
+  announcements: announcementsReducer,
+  chats: chatsReducer,
 });
 
 // Wrap reducer with persistence
